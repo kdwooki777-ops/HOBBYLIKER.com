@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOBBYLINKER - 취미 컨텐츠 추천 플랫폼</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+        
+        /* 네비게이션 */
+        .navbar {
+            background: #fff;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #2c3e50; cursor: pointer; }
+        .nav-buttons { display: flex; gap: 10px; }
+        .nav-buttons button { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: 0.3s; }
+        .admin-login-btn { background: #e74c3c; color: white; }
+        .admin-login-btn:hover { background: #c0392b; }
+        .logout-btn { background: #95a5a6; color: white; }
+        .logout-btn:hover { background: #7f8c8d; }
+        .user-info { font-size: 14px; color: #7f8c8d; }
+        
+        /* 메인 컨테이너 */
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* 페이지 */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* 홈 페이지 */
+        .hero-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .hero-banner h1 { font-size: 36px; margin-bottom: 10px; }
+        .hero-banner p { font-size: 18px; opacity: 0.9; }
+        
+        /* 면책 사항 */
+        .disclaimer-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+            line-height: 1.6;
+            font-size: 13px;
+            color: #856404;
+        }
+        
+        /* 카테고리 버튼 */
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .category-btn {
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .category-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        /* 최근 영상 그리드 */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .video-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .video-card img { width: 100%; height: 180px; object-fit: cover; }
+        .video-card-content { padding: 15px; }
+        .video-card-title { font-weight: bold; font-size: 14px; margin-bottom: 8px; }
+        .video-card-date { font-size: 12px; color: #95a5a6; }
+        
+        /* 채널 카드 */
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .channel-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .channel-card:hover { transform: translateY(-4px); }
+        .channel-card-img { width: 100%; height: 200px; object-fit: cover; }
+        .channel-card-content { padding: 20px; }
+        .channel-name { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .channel-desc { font-size: 13px; color: #7f8c8d; margin-bottom: 12px; line-height: 1.5; }
+        .rating-row { display: flex; gap: 20px; margin-bottom: 15px; font-size: 13px; }
+        .rating-item { display: flex; align-items: center; gap: 8px; }
+        .star { color: #f39c12; }
+        .visit-btn {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .visit-btn:hover { background: #5568d3; }
+        
+        /* 채널 상세 페이지 */
+        .channel-detail-header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .channel-detail-img { width: 150px; height: 150px; border-radius: 8px; object-fit: cover; margin-bottom: 20px; }
+        .recent-videos-title { font-size: 20px; font-weight: bold; margin-top: 30px; margin-bottom: 15px; }
+        .recent-videos-list {
+            display: grid;
+            gap: 15px;
+        }
+        .recent-video-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .recent-video-item:hover { transform: translateX(4px); }
+        .recent-video-item img { width: 120px; height: 70px; object-fit: cover; border-radius: 4px; }
+        .recent-video-content { flex: 1; }
+        .recent-video-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
+        .recent-video-date { font-size: 12px; color: #95a5a6; }
+        
+        /* 하루이야기 페이지 */
+        .daily-section { margin-bottom: 40px; }
+        .daily-section h2 { font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #2c3e50; }
+        .daily-photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .daily-photo-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .daily-photo-card img { width: 100%; height: 200px; object-fit: cover; }
+        .daily-photo-title { padding: 15px; font-weight: bold; }
+        .daily-posts-list {
+            display: grid;
+            gap: 20px;
+        }
+        .daily-post-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .daily-post-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .daily-post-content { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 15px; }
+        .daily-post-date { font-size: 12px; color: #95a5a6; }
+        .daily-videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .daily-video-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        .daily-video-card img { width: 100%; height: 160px; object-fit: cover; }
+        .daily-video-info { padding: 15px; }
+        .daily-video-title { font-weight: bold; font-size: 14px; }
+        .daily-video-channel { font-size: 12px; color: #95a5a6; }
+        
+        /* 어드민 페이지 */
+        .admin-container {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+        }
+        .admin-sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            height: fit-content;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .admin-sidebar button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: none;
+            background: #ecf0f1;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        .admin-sidebar button:hover, .admin-sidebar button.active {
+            background: #667eea;
+            color: white;
+        }
+        .admin-content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        
+        /* 폼 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .form-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-submit { background: #667eea; color: white; }
+        .btn-submit:hover { background: #5568d3; }
+        .btn-cancel { background: #ecf0f1; color: #333; }
+        .btn-cancel:hover { background: #d5dbdb; }
+        
+        /* 테이블 */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        .admin-table th {
+            background: #ecf0f1;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #bdc3c7;
+        }
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .admin-table tr:hover { background: #f9f9f9; }
+        .action-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+        .btn-edit { background: #3498db; color: white; }
+        .btn-edit:hover { background: #2980b9; }
+        .btn-delete { background: #e74c3c; color: white; }
+        .btn-delete:hover { background: #c0392b; }
+        
+        /* 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        /* 알림 */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 2000;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
+        
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 10px; }
+            .hero-banner h1 { font-size: 24px; }
+            .category-buttons { grid-template-columns: repeat(2, 1fr); }
+            .videos-grid { grid-template-columns: 1fr; }
+            .admin-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <div class="navbar">
+        <div class="logo" onclick="app.showPage('home'); app.renderHome();">🎬 HOBBYLINKER</div>
+        <div class="nav-buttons">
+            <span class="user-info" id="userInfo">방문자 모드</span>
+            <button class="admin-login-btn" onclick="app.showLoginModal();">관리자 로그인</button>
+            <button class="logout-btn" id="logoutBtn" style="display:none;" onclick="app.logout();">로그아웃</button>
+        </div>
+    </div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="main-container">
+        <!-- 홈 페이지 -->
+        <div class="page active" id="homePage">
+            <div class="hero-banner">
+                <h1>🎥 HOBBYLINKER</h1>
+                <p>좋은 컨텐츠를 발견하고 공유하는 플랫폼</p>
+            </div>
+
+            <div class="disclaimer-box">
+                <strong>면책 사항</strong><br><br>
+                본 채널은 좋은 컨텐츠를 공유하기 위한 목적으로 만들어진 페이지로 유튜브 채널과 각 컨텐츠를 소개하고 유튜브 채널로 이동하여 볼 수 있도록 만들어졌습니다.<br><br>
+                따라서 본 페이지에서는 유튜브에서 생성된 고유의 컨텐츠에 대하여 어떠한 편집 및 권리를 갖지 아니하며, 모든 저작권과 관련된 일체의 권리와 이용이 없음을 밝힙니다. 또한 이 페이지에서는 어떠한 상업적 목적이나 행위를 하지 않으며, 순수한 채널에 대한 감상과 정보 링크 공유 행위만을 수행하는 비상업 용도의 홈페이지입니다.
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <h2 style="font-size: 22px; font-weight: bold; margin-bottom: 15px;">📚 카테고리</h2>
+                <div class="category-buttons">
+                    <button class="category-btn" onclick="app.showPage('category'); app.renderCategory('military');">🎖️ 밀리터리</button>
+                    <button class="category-btn" onclick="app.showPage('category'); app.renderCategory('humanities');">📖 인문학</button>
+                    <button class="category-btn" onclick="app.showPage('category'); app.renderCategory('economics');">💼 시사경제</button>
+                    <button class="category-btn" onclick="app.showPage('category'); app.renderCategory('others');">🎭 기타</button>
+                    <button class="category-btn" onclick="app.showPage('daily'); app.renderDaily();">📝 하루이야기</button>
+                </div>
+            </div>
+
+            <div>
+                <h2 style="font-size: 22px; font-weight: bold; margin-bottom: 15px;">🎬 최근 영상</h2>
+                <div class="videos-grid" id="recentVideos"></div>
+            </div>
+        </div>
+
+        <!-- 카테고리 페이지 -->
+        <div class="page" id="categoryPage">
+            <div style="margin-bottom: 20px;">
+                <button onclick="app.showPage('home'); app.renderHome();" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">← 홈으로</button>
+            </div>
+            <h1 id="categoryTitle" style="font-size: 28px; font-weight: bold; margin-bottom: 20px;"></h1>
+            <div class="channels-grid" id="categoryChannels"></div>
+        </div>
+
+        <!-- 채널 상세 페이지 -->
+        <div class="page" id="channelDetailPage">
+            <div style="margin-bottom: 20px;">
+                <button onclick="app.goBack();" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">← 뒤로가기</button>
+            </div>
+            <div class="channel-detail-header">
+                <img id="channelDetailImg" src="" alt="" class="channel-detail-img">
+                <h1 id="channelDetailName" style="font-size: 24px; font-weight: bold; margin-bottom: 10px;"></h1>
+                <p id="channelDetailDesc" style="font-size: 14px; color: #7f8c8d; margin-bottom: 15px; line-height: 1.6;"></p>
+                <div id="channelDetailRating" style="display: flex; gap: 20px; margin-bottom: 20px;"></div>
+                <a id="channelDetailLink" href="" target="_blank" class="visit-btn" style="display: inline-block; width: auto; padding: 10px 20px;">🔗 유튜브 채널 방문</a>
+            </div>
+            <div>
+                <h2 class="recent-videos-title">최신 컨텐츠</h2>
+                <div class="recent-videos-list" id="channelDetailVideos"></div>
+            </div>
+        </div>
+
+        <!-- 하루이야기 페이지 -->
+        <div class="page" id="dailyPage">
+            <div style="margin-bottom: 20px;">
+                <button onclick="app.showPage('home'); app.renderHome();" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">← 홈으로</button>
+            </div>
+            
+            <div class="daily-section">
+                <h2>📸 사진 이야기</h2>
+                <div class="daily-photos-grid" id="dailyPhotos"></div>
+            </div>
+
+            <div class="daily-section">
+                <h2>✍️ 글 이야기</h2>
+                <div class="daily-posts-list" id="dailyPosts"></div>
+            </div>
+
+            <div class="daily-section">
+                <h2>🎬 추천 영상</h2>
+                <div class="daily-videos-grid" id="dailyVideos"></div>
+            </div>
+        </div>
+
+        <!-- 어드민 페이지 -->
+        <div class="page" id="adminPage">
+            <h1 style="font-size: 28px; font-weight: bold; margin-bottom: 20px;">🛠️ 관리자 대시보드</h1>
+            <div class="admin-container">
+                <div class="admin-sidebar">
+                    <button class="active" onclick="app.showAdminSection('myinfo');">내 정보</button>
+                    <button onclick="app.showAdminSection('members');">회원 정보</button>
+                    <button onclick="app.showAdminSection('channels');">채널 관리</button>
+                    <button onclick="app.showAdminSection('contents');">컨텐츠 관리</button>
+                    <button onclick="app.showAdminSection('daily');">하루이야기 관리</button>
+                </div>
+                <div class="admin-content">
+                    <!-- 내 정보 -->
+                    <div class="admin-section active" id="adminMyInfo">
+                        <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 20px;">내 정보</h2>
+                        <div class="form-group">
+                            <label>관리자명</label>
+                            <input type="text" value="관리자" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>이메일</label>
+                            <input type="email" value="kdwooki777@gmail.com" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>가입일</label>
+                            <input type="text" value="2026-04-18" readonly>
+                        </div>
+                        <button class="btn-submit" onclick="alert('개인정보 수정 모드 준비 중입니다.');">정보 수정</button>
+                    </div>
+
+                    <!-- 회원 정보 -->
+                    <div class="admin-section" id="adminMembers">
+                        <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 20px;">회원 정보</h2>
+                        <p style="color: #7f8c8d; margin-bottom: 20px;">현재 로그인 기능이 없어 회원 정보가 없습니다.</p>
+                    </div>
+
+                    <!-- 채널 관리 -->
+                    <div class="admin-section" id="adminChannels">
+                        <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 20px;">채널 관리</h2>
+                        <div style="margin-bottom: 20px;">
+                            <button class="btn-submit" onclick="app.showChannelForm();">+ 새 채널 등록</button>
+                        </div>
+                        <table class="admin-table" id="channelsTable">
+                            <thead>
+                                <tr>
+                                    <th>채널명</th>
+                                    <th>카테고리</th>
+                                    <th>전문성</th>
+                                    <th>재미</th>
+                                    <th>액션</th>
+                                </tr>
+                            </thead>
+                            <tbody id="channelsTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 컨텐츠 관리 -->
+                    <div class="admin-section" id="adminContents">
+                        <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 20px;">컨텐츠 관리</h2>
+                        <div style="margin-bottom: 20px;">
+                            <button class="btn-submit" onclick="app.showContentForm();">+ 새 컨텐츠 등록</button>
+                        </div>
+                        <table class="admin-table" id="contentsTable">
+                            <thead>
+                                <tr>
+                                    <th>제목</th>
+                                    <th>채널</th>
+                                    <th>등록일</th>
+                                    <th>액션</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contentsTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 하루이야기 관리 -->
+                    <div class="admin-section" id="adminDaily">
+                        <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 20px;">하루이야기 관리</h2>
+                        <div style="margin-bottom: 20px;">
+                            <button class="btn-submit" onclick="app.showDailyForm('photo');">+ 사진 추가</button>
+                            <button class="btn-submit" onclick="app.showDailyForm('post');" style="margin-left: 10px;">+ 글 추가</button>
+                            <button class="btn-submit" onclick="app.showDailyForm('video');" style="margin-left: 10px;">+ 영상 추가</button>
+                        </div>
+                        <div id="dailyAdminList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 로그인 모달 -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content" style="position: relative;">
+            <button class="modal-close" onclick="app.closeLoginModal();">×</button>
+            <div class="modal-header">🔐 관리자 로그인</div>
+            <form onsubmit="app.handleLogin(event); return false;">
+                <div class="form-group">
+                    <label>이메일</label>
+                    <input type="email" id="loginEmail" placeholder="이메일 입력" required>
+                </div>
+                <div class="form-group">
+                    <label>비밀번호</label>
+                    <input type="password" id="loginPassword" placeholder="비밀번호 입력" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn-submit" style="flex: 1;">로그인</button>
+                    <button type="button" class="btn-cancel" style="flex: 1;" onclick="app.closeLoginModal();">취소</button>
+                </div>
+                <button type="button" class="btn-cancel" style="width: 100%; margin-top: 10px;" onclick="app.autoFillAdmin();">테스트 관리자 계정</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 채널 폼 모달 -->
+    <div class="modal" id="channelFormModal">
+        <div class="modal-content" style="position: relative;">
+            <button class="modal-close" onclick="app.closeChannelForm();">×</button>
+            <div class="modal-header">채널 등록</div>
+            <form onsubmit="app.submitChannelForm(event); return false;">
+                <div class="form-group">
+                    <label>채널명</label>
+                    <input type="text" id="channelName" required>
+                </div>
+                <div class="form-group">
+                    <label>카테고리</label>
+                    <select id="channelCategory" required>
+                        <option value="">선택하세요</option>
+                        <option value="military">밀리터리</option>
+                        <option value="humanities">인문학</option>
+                        <option value="economics">시사경제</option>
+                        <option value="others">기타</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>유튜브 채널 URL</label>
+                    <input type="url" id="channelUrl" required>
+                </div>
+                <div class="form-group">
+                    <label>설명</label>
+                    <textarea id="channelDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>전문성 (1-5)</label>
+                    <input type="number" id="channelExpertise" min="1" max="5" required>
+                </div>
+                <div class="form-group">
+                    <label>재미 (1-5)</label>
+                    <input type="number" id="channelFun" min="1" max="5" required>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn-submit" style="flex: 1;">등록</button>
+                    <button type="button" class="btn-cancel" style="flex: 1;" onclick="app.closeChannelForm();">취소</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 컨텐츠 폼 모달 -->
+    <div class="modal" id="contentFormModal">
+        <div class="modal-content" style="position: relative;">
+            <button class="modal-close" onclick="app.closeContentForm();">×</button>
+            <div class="modal-header">컨텐츠 등록</div>
+            <form onsubmit="app.submitContentForm(event); return false;">
+                <div class="form-group">
+                    <label>제목</label>
+                    <input type="text" id="contentTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>채널 선택</label>
+                    <select id="contentChannel" required>
+                        <option value="">선택하세요</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>영상 URL</label>
+                    <input type="url" id="contentUrl" required>
+                </div>
+                <div class="form-group">
+                    <label>설명</label>
+                    <textarea id="contentDescription"></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn-submit" style="flex: 1;">등록</button>
+                    <button type="button" class="btn-cancel" style="flex: 1;" onclick="app.closeContentForm();">취소</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 하루이야기 폼 모달 -->
+    <div class="modal" id="dailyFormModal">
+        <div class="modal-content" style="position: relative; max-width: 500px;">
+            <button class="modal-close" onclick="app.closeDailyForm();">×</button>
+            <div class="modal-header" id="dailyFormTitle">사진 추가</div>
+            <form onsubmit="app.submitDailyForm(event); return false;" id="dailyForm">
+                <div class="form-group">
+                    <label id="dailyLabel">사진 URL</label>
+                    <input type="text" id="dailyInput" required>
+                </div>
+                <div class="form-group" id="dailyExtraField" style="display: none;">
+                    <label>내용</label>
+                    <textarea id="dailyContent" required></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn-submit" style="flex: 1;">등록</button>
+                    <button type="button" class="btn-cancel" style="flex: 1;" onclick="app.closeDailyForm();">취소</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 글로벌 앱 객체
+        const app = {
+            state: {
+                isLoggedIn: false,
+                isAdmin: false,
+                userName: '방문자',
+                currentCategory: null,
+                currentChannel: null,
+                history: []
+            },
+            data: {
+                channels: {
+                    military: [
+                        {
+                            id: 'mil1',
+                            name: '밀리터리 덕후 밀떡',
+                            url: 'https://www.youtube.com/@Mildeog',
+                            image: 'https://picsum.photos/400/300?random=mil1',
+                            description: '밀리터리 관련 최신 뉴스와 분석',
+                            expertise: 4,
+                            fun: 4
+                        },
+                        {
+                            id: 'mil2',
+                            name: '샤를의 군사연구소',
+                            url: 'https://www.youtube.com/@user-charlesmililab',
+                            image: 'https://picsum.photos/400/300?random=mil2',
+                            description: '전문적인 군사 역사 강좌',
+                            expertise: 4,
+                            fun: 4
+                        },
+                        {
+                            id: 'mil3',
+                            name: '까치살모',
+                            url: 'https://www.youtube.com/@kkachisalmo',
+                            image: 'https://picsum.photos/400/300?random=mil3',
+                            description: '군사 장비와 기술 분석',
+                            expertise: 5,
+                            fun: 3
+                        }
+                    ],
+                    humanities: [
+                        {
+                            id: 'hum1',
+                            name: '임용한 TV',
+                            url: 'https://www.youtube.com/@Limyonghan-TV',
+                            image: 'https://picsum.photos/400/300?random=hum1',
+                            description: '한국 역사와 문화 강의',
+                            expertise: 5,
+                            fun: 3
+                        },
+                        {
+                            id: 'hum2',
+                            name: '간다효',
+                            url: 'https://www.youtube.com/@%EA%B0%84%EB%8B%A4%ED%9A%A8',
+                            image: 'https://picsum.photos/400/300?random=hum2',
+                            description: '문학과 철학 강좌',
+                            expertise: 3,
+                            fun: 5
+                        },
+                        {
+                            id: 'hum3',
+                            name: '역사를 보다',
+                            url: 'https://www.youtube.com/@%EC%97%AD%EC%82%AC%EB%A5%BC%EB%B3%B4%EB%8B%A4',
+                            image: 'https://picsum.photos/400/300?random=hum3',
+                            description: '세계 역사 시리즈',
+                            expertise: 4,
+                            fun: 5
+                        }
+                    ],
+                    economics: [
+                        {
+                            id: 'eco1',
+                            name: '박정호 교수의 여의도 맨션',
+                            url: 'https://www.youtube.com/@Prof.Park_Yeouidomention',
+                            image: 'https://picsum.photos/400/300?random=eco1',
+                            description: '경제 및 시사 분석',
+                            expertise: 5,
+                            fun: 3
+                        },
+                        {
+                            id: 'eco2',
+                            name: '달란트투자',
+                            url: 'https://www.youtube.com/@talentinvestment',
+                            image: 'https://picsum.photos/400/300?random=eco2',
+                            description: '투자 및 재테크 정보',
+                            expertise: 4,
+                            fun: 3
+                        },
+                        {
+                            id: 'eco3',
+                            name: '조한범TV',
+                            url: 'https://www.youtube.com/@ddgtvbydrcho',
+                            image: 'https://picsum.photos/400/300?random=eco3',
+                            description: '정치 경제 분석',
+                            expertise: 4,
+                            fun: 2
+                        }
+                    ],
+                    others: [
+                        {
+                            id: 'oth1',
+                            name: '세상요정 밋돌세',
+                            url: 'https://www.youtube.com/@mitdolcevision',
+                            image: 'https://picsum.photos/400/300?random=oth1',
+                            description: '일상 문화 이야기',
+                            expertise: 3,
+                            fun: 4
+                        },
+                        {
+                            id: 'oth2',
+                            name: '보다 BODA',
+                            url: 'https://www.youtube.com/@%EB%B3%B4%EB%8B%A4BODA',
+                            image: 'https://picsum.photos/400/300?random=oth2',
+                            description: '사회 현상 분석',
+                            expertise: 4,
+                            fun: 4
+                        },
+                        {
+                            id: 'oth3',
+                            name: '돌비공포라디오',
+                            url: 'https://www.youtube.com/@%EB%8F%8C%EB%B9%84%EA%B3%B5%ED%8F%AC%EB%9D%BC%EB%94%94%EC%98%A4',
+                            image: 'https://picsum.photos/400/300?random=oth3',
+                            description: '공포 및 미스터리 이야기',
+                            expertise: 2,
+                            fun: 3
+                        }
+                    ]
+                },
+                recentVideos: [
+                    { title: '최신 군사 뉴스 분석', channel: '밀리터리 덕후 밀떡', image: 'https://picsum.photos/400/225?random=vid1', date: '2026-05-13' },
+                    { title: '한국 삼국시대 역사 강의', channel: '임용한 TV', image: 'https://picsum.photos/400/225?random=vid2', date: '2026-05-12' },
+                    { title: '주식 초보자 가이드', channel: '달란트투자', image: 'https://picsum.photos/400/225?random=vid3', date: '2026-05-11' },
+                    { title: '세계 전쟁사 정리', channel: '까치살모', image: 'https://picsum.photos/400/225?random=vid4', date: '2026-05-10' },
+                    { title: '철학자가 말하는 인생', channel: '간다효', image: 'https://picsum.photos/400/225?random=vid5', date: '2026-05-09' },
+                    { title: '경제 트렌드 2026', channel: '박정호 교수', image: 'https://picsum.photos/400/225?random=vid6', date: '2026-05-08' }
+                ],
+                daily: {
+                    photos: [
+                        { id: 1, title: '오늘의 사진 1', image: 'https://picsum.photos/400/300?random=photo1' },
+                        { id: 2, title: '오늘의 사진 2', image: 'https://picsum.photos/400/300?random=photo2' },
+                        { id: 3, title: '오늘의 사진 3', image: 'https://picsum.photos/400/300?random=photo3' }
+                    ],
+                    posts: [
+                        { id: 1, title: '오늘의 생각', content: '새로운 하루가 시작됐습니다. 좋은 컨텐츠를 발견하고 공유하는 기쁨을 함께하고 싶습니다.', date: '2026-05-13' },
+                        { id: 2, title: '추천 채널들', content: '오늘은 정말 좋은 채널들을 많이 발견했습니다. 각 분야의 전문가들이 만드는 컨텐츠는 정말 가치 있습니다.', date: '2026-05-12' },
+                        { id: 3, title: '컨텐츠의 힘', content: '좋은 컨텐츠는 우리의 인생을 풍요롭게 만듭니다. 유튜브를 통해 다양한 분야를 배울 수 있는 시대, 정말 멋진 시대입니다.', date: '2026-05-11' }
+                    ],
+                    videos: [
+                        { id: 1, title: '인생 관련 추천 영상', channel: '간다효', image: 'https://picsum.photos/400/225?random=daily1' },
+                        { id: 2, title: '경제 기초 다지기', channel: '달란트투자', image: 'https://picsum.photos/400/225?random=daily2' }
+                    ]
+                }
+            },
+
+            // 페이지 이동
+            showPage(page) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(page + 'Page').classList.add('active');
+                
+                // 홈 이외에서는 히스토리에 추가
+                if (page !== 'home' && this.state.history[this.state.history.length - 1] !== page) {
+                    this.state.history.push(page);
+                }
+            },
+
+            goBack() {
+                if (this.state.history.length > 1) {
+                    this.state.history.pop();
+                    const lastPage = this.state.history[this.state.history.length - 1];
+                    this.showPage(lastPage);
+                    if (lastPage === 'category') this.renderCategory(this.state.currentCategory);
+                    if (lastPage === 'home') this.renderHome();
+                } else {
+                    this.showPage('home');
+                    this.renderHome();
+                }
+            },
+
+            // 홈 페이지 렌더링
+            renderHome() {
+                const container = document.getElementById('recentVideos');
+                container.innerHTML = this.data.recentVideos.map(video => `
+                    <div class="video-card">
+                        <img src="${video.image}" alt="${video.title}">
+                        <div class="video-card-content">
+                            <div class="video-card-title">${video.title}</div>
+                            <div class="video-card-date">${video.channel} • ${video.date}</div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // 카테고리 페이지 렌더링
+            renderCategory(category) {
+                this.state.currentCategory = category;
+                const categoryNames = {
+                    military: '🎖️ 밀리터리',
+                    humanities: '📖 인문학',
+                    economics: '💼 시사경제',
+                    others: '🎭 기타'
+                };
+                
+                document.getElementById('categoryTitle').textContent = categoryNames[category];
+                
+                const channels = this.data.channels[category];
+                const container = document.getElementById('categoryChannels');
+                
+                container.innerHTML = channels.map(ch => `
+                    <div class="channel-card" onclick="app.showChannelDetail('${ch.id}')">
+                        <img src="${ch.image}" alt="${ch.name}" class="channel-card-img">
+                        <div class="channel-card-content">
+                            <div class="channel-name">${ch.name}</div>
+                            <div class="channel-desc">${ch.description}</div>
+                            <div class="rating-row">
+                                <div class="rating-item">
+                                    <span>전문성:</span>
+                                    <span>${'⭐'.repeat(ch.expertise)}</span>
+                                </div>
+                                <div class="rating-item">
+                                    <span>재미:</span>
+                                    <span>${'⭐'.repeat(ch.fun)}</span>
+                                </div>
+                            </div>
+                            <button class="visit-btn" onclick="window.open('${ch.url}', '_blank'); event.stopPropagation();">🔗 채널 방문</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // 채널 상세 페이지
+            showChannelDetail(channelId) {
+                let channel = null;
+                for (const cat in this.data.channels) {
+                    const found = this.data.channels[cat].find(c => c.id === channelId);
+                    if (found) {
+                        channel = found;
+                        break;
+                    }
+                }
+                
+                if (!channel) return;
+                
+                this.state.currentChannel = channel;
+                this.showPage('channelDetail');
+                
+                // 채널 정보 표시
+                document.getElementById('channelDetailImg').src = channel.image;
+                document.getElementById('channelDetailName').textContent = channel.name;
+                document.getElementById('channelDetailDesc').textContent = channel.description;
+                document.getElementById('channelDetailLink').href = channel.url;
+                
+                // 별점 표시
+                const ratingDiv = document.getElementById('channelDetailRating');
+                ratingDiv.innerHTML = `
+                    <div class="rating-item">
+                        <span>전문성: ${'⭐'.repeat(channel.expertise)}</span>
+                    </div>
+                    <div class="rating-item">
+                        <span>재미: ${'⭐'.repeat(channel.fun)}</span>
+                    </div>
+                `;
+                
+                // 최신 영상 5개
+                const videosContainer = document.getElementById('channelDetailVideos');
+                const sampleVideos = [
+                    { title: `${channel.name} - 최신 영상 1`, date: '2026-05-13', image: 'https://picsum.photos/120/70?random=cvid1' },
+                    { title: `${channel.name} - 최신 영상 2`, date: '2026-05-12', image: 'https://picsum.photos/120/70?random=cvid2' },
+                    { title: `${channel.name} - 최신 영상 3`, date: '2026-05-11', image: 'https://picsum.photos/120/70?random=cvid3' },
+                    { title: `${channel.name} - 최신 영상 4`, date: '2026-05-10', image: 'https://picsum.photos/120/70?random=cvid4' },
+                    { title: `${channel.name} - 최신 영상 5`, date: '2026-05-09', image: 'https://picsum.photos/120/70?random=cvid5' }
+                ];
+                
+                videosContainer.innerHTML = sampleVideos.map(video => `
+                    <div class="recent-video-item">
+                        <img src="${video.image}" alt="${video.title}">
+                        <div class="recent-video-content">
+                            <div class="recent-video-title">${video.title}</div>
+                            <div class="recent-video-date">${video.date}</div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // 하루이야기 페이지
+            renderDaily() {
+                this.showPage('daily');
+                
+                // 사진
+                const photosContainer = document.getElementById('dailyPhotos');
+                photosContainer.innerHTML = this.data.daily.photos.map(photo => `
+                    <div class="daily-photo-card">
+                        <img src="${photo.image}" alt="${photo.title}">
+                        <div class="daily-photo-title">${photo.title}</div>
+                    </div>
+                `).join('');
+                
+                // 글
+                const postsContainer = document.getElementById('dailyPosts');
+                postsContainer.innerHTML = this.data.daily.posts.map(post => `
+                    <div class="daily-post-card">
+                        <div class="daily-post-title">${post.title}</div>
+                        <div class="daily-post-content">${post.content}</div>
+                        <div class="daily-post-date">${post.date}</div>
+                    </div>
+                `).join('');
+                
+                // 추천 영상
+                const videosContainer = document.getElementById('dailyVideos');
+                videosContainer.innerHTML = this.data.daily.videos.map(video => `
+                    <div class="daily-video-card">
+                        <img src="${video.image}" alt="${video.title}">
+                        <div class="daily-video-info">
+                            <div class="daily-video-title">${video.title}</div>
+                            <div class="daily-video-channel">${video.channel}</div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // 로그인 모달
+            showLoginModal() {
+                document.getElementById('loginModal').classList.add('active');
+            },
+
+            closeLoginModal() {
+                document.getElementById('loginModal').classList.remove('active');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            },
+
+            autoFillAdmin() {
+                document.getElementById('loginEmail').value = 'kdwooki777@gmail.com';
+                document.getElementById('loginPassword').value = 'qoo14431!';
+            },
+
+            handleLogin(event) {
+                event.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                // 관리자 계정 확인
+                if (email === 'kdwooki777@gmail.com' && password === 'qoo14431!') {
+                    this.state.isLoggedIn = true;
+                    this.state.isAdmin = true;
+                    this.state.userName = '관리자';
+                    this.updateNavigation();
+                    this.closeLoginModal();
+                    this.showPage('admin');
+                    this.renderAdmin();
+                    this.showSuccessMessage('관리자로 로그인되었습니다!');
+                } else {
+                    alert('이메일 또는 비밀번호가 일치하지 않습니다.');
+                }
+            },
+
+            logout() {
+                this.state.isLoggedIn = false;
+                this.state.isAdmin = false;
+                this.state.userName = '방문자';
+                this.updateNavigation();
+                this.showPage('home');
+                this.renderHome();
+                this.showSuccessMessage('로그아웃되었습니다.');
+            },
+
+            updateNavigation() {
+                const userInfo = document.getElementById('userInfo');
+                const logoutBtn = document.getElementById('logoutBtn');
+                
+                if (this.state.isLoggedIn) {
+                    userInfo.textContent = this.state.userName;
+                    logoutBtn.style.display = 'inline-block';
+                } else {
+                    userInfo.textContent = '방문자 모드';
+                    logoutBtn.style.display = 'none';
+                }
+            },
+
+            // 어드민 섹션
+            renderAdmin() {
+                // 채널 테이블 업데이트
+                const channelsBody = document.getElementById('channelsTableBody');
+                let allChannels = [];
+                for (const cat in this.data.channels) {
+                    allChannels = allChannels.concat(this.data.channels[cat]);
+                }
+                
+                channelsBody.innerHTML = allChannels.map(ch => `
+                    <tr>
+                        <td>${ch.name}</td>
+                        <td>${this.getCategoryName(ch.id)}</td>
+                        <td>${ch.expertise}</td>
+                        <td>${ch.fun}</td>
+                        <td>
+                            <button class="action-btn btn-edit" onclick="app.editChannel('${ch.id}');">수정</button>
+                            <button class="action-btn btn-delete" onclick="app.deleteChannel('${ch.id}');">삭제</button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // 컨텐츠 셀렉트 업데이트
+                const contentChannelSelect = document.getElementById('contentChannel');
+                contentChannelSelect.innerHTML = '<option value="">선택하세요</option>' + allChannels.map(ch => `
+                    <option value="${ch.id}">${ch.name}</option>
+                `).join('');
+            },
+
+            getCategoryName(channelId) {
+                const categoryNames = { military: '밀리터리', humanities: '인문학', economics: '시사경제', others: '기타' };
+                for (const cat in this.data.channels) {
+                    if (this.data.channels[cat].find(c => c.id === channelId)) {
+                        return categoryNames[cat];
+                    }
+                }
+                return '';
+            },
+
+            showAdminSection(section) {
+                document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+                document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).classList.add('active');
+                document.querySelectorAll('.admin-sidebar button').forEach(b => b.classList.remove('active'));
+                event.target.classList.add('active');
+            },
+
+            // 채널 관리
+            showChannelForm() {
+                document.getElementById('channelFormModal').classList.add('active');
+            },
+
+            closeChannelForm() {
+                document.getElementById('channelFormModal').classList.remove('active');
+                document.getElementById('channelName').value = '';
+                document.getElementById('channelCategory').value = '';
+                document.getElementById('channelUrl').value = '';
+                document.getElementById('channelDescription').value = '';
+                document.getElementById('channelExpertise').value = '3';
+                document.getElementById('channelFun').value = '3';
+            },
+
+            submitChannelForm(event) {
+                event.preventDefault();
+                const name = document.getElementById('channelName').value;
+                const category = document.getElementById('channelCategory').value;
+                const url = document.getElementById('channelUrl').value;
+                const description = document.getElementById('channelDescription').value;
+                const expertise = parseInt(document.getElementById('channelExpertise').value);
+                const fun = parseInt(document.getElementById('channelFun').value);
+                
+                const newChannel = {
+                    id: 'ch_' + Date.now(),
+                    name: name,
+                    url: url,
+                    image: 'https://picsum.photos/400/300?random=' + Date.now(),
+                    description: description,
+                    expertise: expertise,
+                    fun: fun
+                };
+                
+                this.data.channels[category].push(newChannel);
+                this.renderAdmin();
+                this.closeChannelForm();
+                this.showSuccessMessage('채널이 추가되었습니다!');
+            },
+
+            editChannel(channelId) {
+                alert('수정 기능은 추후 업데이트될 예정입니다.');
+            },
+
+            deleteChannel(channelId) {
+                if (confirm('정말 삭제하시겠습니까?')) {
+                    for (const cat in this.data.channels) {
+                        this.data.channels[cat] = this.data.channels[cat].filter(c => c.id !== channelId);
+                    }
+                    this.renderAdmin();
+                    this.showSuccessMessage('채널이 삭제되었습니다!');
+                }
+            },
+
+            // 컨텐츠 관리
+            showContentForm() {
+                document.getElementById('contentFormModal').classList.add('active');
+            },
+
+            closeContentForm() {
+                document.getElementById('contentFormModal').classList.remove('active');
+                document.getElementById('contentTitle').value = '';
+                document.getElementById('contentChannel').value = '';
+                document.getElementById('contentUrl').value = '';
+                document.getElementById('contentDescription').value = '';
+            },
+
+            submitContentForm(event) {
+                event.preventDefault();
+                alert('컨텐츠가 등록되었습니다!');
+                this.closeContentForm();
+                this.showSuccessMessage('컨텐츠가 추가되었습니다!');
+            },
+
+            // 하루이야기 관리
+            showDailyForm(type) {
+                const types = { photo: '사진 추가', post: '글 추가', video: '영상 추가' };
+                document.getElementById('dailyFormTitle').textContent = types[type];
+                
+                const label = document.getElementById('dailyLabel');
+                const input = document.getElementById('dailyInput');
+                const extra = document.getElementById('dailyExtraField');
+                
+                if (type === 'photo' || type === 'video') {
+                    label.textContent = type === 'photo' ? '사진 URL' : '영상 URL';
+                    extra.style.display = 'none';
+                } else {
+                    label.textContent = '제목';
+                    extra.style.display = 'block';
+                }
+                
+                document.getElementById('dailyForm').dataset.type = type;
+                document.getElementById('dailyFormModal').classList.add('active');
+            },
+
+            closeDailyForm() {
+                document.getElementById('dailyFormModal').classList.remove('active');
+                document.getElementById('dailyInput').value = '';
+                document.getElementById('dailyContent').value = '';
+            },
+
+            submitDailyForm(event) {
+                event.preventDefault();
+                const type = document.getElementById('dailyForm').dataset.type;
+                alert('하루이야기가 등록되었습니다!');
+                this.closeDailyForm();
+                this.showSuccessMessage('하루이야기가 추가되었습니다!');
+            },
+
+            // 알림 표시
+            showSuccessMessage(msg) {
+                const message = document.createElement('div');
+                message.className = 'success-message';
+                message.textContent = msg;
+                document.body.appendChild(message);
+                
+                setTimeout(() => {
+                    message.remove();
+                }, 3000);
+            }
+        };
+
+        // 페이지 로드 시 초기화
+        window.addEventListener('load', function() {
+            // 모든 방문자는 자동으로 컨텐츠 접근 가능 (로그인 필요 없음)
+            app.state.isLoggedIn = false;
+            app.state.isAdmin = false;
+            app.state.userName = '방문자';
+            app.state.history = ['home'];
+            
+            app.updateNavigation();
+            app.renderHome();
+        });
+    </script>
+</body>
+</html>
